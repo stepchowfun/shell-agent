@@ -12,7 +12,6 @@ license = "MIT"
 clap = { version = "4.6.10", features = ["derive"] }
 colored = "3.1.1"
 futures = "0.3.34"
-rustls = { version = "0.23.48", default-features = false, features = ["ring"] }
 rustyline = "19.0.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
@@ -20,8 +19,7 @@ tokio = { version = "1.54.1", features = ["macros", "process", "rt-multi-thread"
 
 [dependencies.async-openai]
 version = "0.43.0"
-default-features = false
-features = ["byot", "responses", "rustls-no-provider"]
+features = ["byot", "responses"]
 
 [lints]
 clippy.all = { level = "deny", priority = -1 }
