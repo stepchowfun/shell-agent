@@ -222,10 +222,10 @@ tasks:
       export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=x86_64-linux-gnu-gcc
       export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
 
-      # Compile and link both AWS-LC and the binary against musl for the musl targets.
+      # Use Zig's musl triple after any target flag supplied by another tool.
       musl_toolchains="$(mktemp -d)"
       for arch in x86_64 aarch64; do
-        printf '#!/bin/sh\nexec zig cc -target %s-linux-musl "$@"\n' "$arch" \
+        printf '#!/bin/sh\nexec zig cc "$@" -target %s-linux-musl\n' "$arch" \
           > "$musl_toolchains/$arch-linux-musl-cc"
         chmod +x "$musl_toolchains/$arch-linux-musl-cc"
       done
