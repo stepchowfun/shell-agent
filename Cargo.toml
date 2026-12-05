@@ -1,6 +1,6 @@
 [package]
 name = "shell-agent"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "A simple AI agent that only knows how to run shell commands."
 documentation = "https://github.com/stepchowfun/shell-agent"
