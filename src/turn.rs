@@ -3,10 +3,9 @@ use async_openai::{
     Client,
     config::OpenAIConfig,
     types::responses::{
-        ContextManagementParam, ContextManagementParamType, CreateResponse, CreateResponseArgs,
-        FunctionCallOutput, FunctionCallOutputItemParam, FunctionTool, InputContent, InputItem,
-        InputMessage, InputParam, InputRole, InputTextContent, Item, OutputItem,
-        ResponseStreamEvent, Tool,
+        ContextManagementParam, ContextManagementParamType, CreateResponseArgs, FunctionCallOutput,
+        FunctionCallOutputItemParam, FunctionTool, InputContent, InputItem, InputMessage,
+        InputParam, InputRole, InputTextContent, Item, OutputItem, ResponseStreamEvent, Tool,
     },
 };
 use futures::StreamExt;
@@ -27,13 +26,6 @@ struct RunShellCommandFunctionResult {
     stdout: String,
     stderr: String,
     exit_status: i32,
-}
-
-#[derive(Debug, Serialize)]
-struct CreateResponseWithContextManagement {
-    #[serde(flatten)]
-    request: CreateResponse,
-    context_management: Vec<ContextManagementParam>,
 }
 
 // Run a shell command and collect the output.
@@ -139,25 +131,20 @@ pub async fn run_turn(
 
     // Let the agent cook until it's done.
     loop {
-        // Build the API request.
-        let mut request_builder = CreateResponseArgs::default();
-        request_builder
+        // Build the API request with the configured context compaction threshold.
+        let request = CreateResponseArgs::default()
             .model(settings.model.clone())
-            .stream(true)
             .instructions(get_instructions()?)
             .tools(tools())
-            .input(InputParam::Items(conversation.clone()));
-        let request = CreateResponseWithContextManagement {
-            // The `unwrap` has been manually verified to be safe.
-            request: request_builder.build().unwrap(),
-            context_management: vec![ContextManagementParam {
+            .input(InputParam::Items(conversation.clone()))
+            .context_management(vec![ContextManagementParam {
                 r#type: ContextManagementParamType::Compaction,
                 compact_threshold: Some(settings.compaction_threshold),
-            }],
-        };
+            }])
+            .build()?;
 
         // Send the request to the OpenAI API and stream the response.
-        let mut stream = client.responses().create_stream_byot(request).await?;
+        let mut stream = client.responses().create_stream(request).await?;
         let mut received_output = false;
         let mut output_items = Vec::new();
         while let Some(result) = stream.next().await {
