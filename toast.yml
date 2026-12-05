@@ -218,11 +218,13 @@ tasks:
       rustup target add aarch64-unknown-linux-gnu
       rustup target add aarch64-unknown-linux-musl
 
-      # Set the GNU linkers.
+      # Use GCC to link the Rust binaries, including Rust's self-contained musl runtime.
       export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=x86_64-linux-gnu-gcc
+      export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=x86_64-linux-gnu-gcc
       export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+      export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=aarch64-linux-gnu-gcc
 
-      # Use Zig's musl triple after any target flag supplied by another tool.
+      # Compile AWS-LC with musl headers and give Zig's target precedence over cc-rs's.
       musl_toolchains="$(mktemp -d)"
       for arch in x86_64 aarch64; do
         printf '#!/bin/sh\nexec zig cc "$@" -target %s-linux-musl\n' "$arch" \
@@ -231,8 +233,6 @@ tasks:
       done
       export CC_x86_64_unknown_linux_musl="$musl_toolchains/x86_64-linux-musl-cc"
       export CC_aarch64_unknown_linux_musl="$musl_toolchains/aarch64-linux-musl-cc"
-      export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="$CC_x86_64_unknown_linux_musl"
-      export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$CC_aarch64_unknown_linux_musl"
 
       # Build the project with Cargo for each Linux target.
       cargo-online build --release --target x86_64-unknown-linux-gnu
