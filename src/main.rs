@@ -87,7 +87,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     // `reqwest` is configured with `rustls-no-provider`, so we must select a
     // crypto provider before making any HTTPS requests.
-    #[expect(deprecated, reason = "Ring works with the existing Linux release toolchain")]
+    #[expect(
+        deprecated,
+        reason = "Ring works with the existing Linux release toolchain"
+    )]
     let provider = rustls::crypto::ring::default_provider();
     provider
         .install_default()
