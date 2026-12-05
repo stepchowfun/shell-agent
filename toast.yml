@@ -38,6 +38,7 @@ tasks:
       # - gcc-x86-64-linux-gnu  - Used for linking the binary for x86-64
       # - ripgrep               - Used for various linting tasks
       # - shellcheck            - Used for linting shell scripts
+      # - zig                   - Provides C compilers and libc for the musl release targets
       apt-get update
       apt-get install --yes \
         build-essential \
@@ -45,7 +46,8 @@ tasks:
         gcc-aarch64-linux-gnu \
         gcc-x86-64-linux-gnu \
         ripgrep \
-        shellcheck
+        shellcheck \
+        zig
 
   install_tagref:
     description: Install Tagref, a reference checking tool.
@@ -216,11 +218,21 @@ tasks:
       rustup target add aarch64-unknown-linux-gnu
       rustup target add aarch64-unknown-linux-musl
 
-      # Set the linkers.
+      # Set the GNU linkers.
       export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=x86_64-linux-gnu-gcc
-      export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=x86_64-linux-gnu-gcc
       export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
-      export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=aarch64-linux-gnu-gcc
+
+      # Compile and link both AWS-LC and the binary against musl for the musl targets.
+      musl_toolchains="$(mktemp -d)"
+      for arch in x86_64 aarch64; do
+        printf '#!/bin/sh\nexec zig cc -target %s-linux-musl "$@"\n' "$arch" \
+          > "$musl_toolchains/$arch-linux-musl-cc"
+        chmod +x "$musl_toolchains/$arch-linux-musl-cc"
+      done
+      export CC_x86_64_unknown_linux_musl="$musl_toolchains/x86_64-linux-musl-cc"
+      export CC_aarch64_unknown_linux_musl="$musl_toolchains/aarch64-linux-musl-cc"
+      export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="$CC_x86_64_unknown_linux_musl"
+      export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$CC_aarch64_unknown_linux_musl"
 
       # Build the project with Cargo for each Linux target.
       cargo-online build --release --target x86_64-unknown-linux-gnu
