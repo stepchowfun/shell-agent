@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-05
+
+### Changed
+
+- Updated dependencies and adopted the OpenAI SDK’s default HTTPS configuration and typed streaming requests for context compaction.
+- The installer now selects the latest published release by default.
+- The `--version` flag now displays the program name as “Shell Agent.”
+
+### Fixed
+
+- Empty strings remain visible in terminal output.
+
 ## [0.1.0] - 2026-04-05
 
 ### Changed

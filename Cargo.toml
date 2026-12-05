@@ -1,6 +1,6 @@
 [package]
 name = "shell-agent"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "A simple AI agent that only knows how to run shell commands."
 documentation = "https://github.com/stepchowfun/shell-agent"
@@ -19,7 +19,7 @@ tokio = { version = "1.54.1", features = ["macros", "process", "rt-multi-thread"
 
 [dependencies.async-openai]
 version = "0.43.0"
-features = ["byot", "responses"]
+features = ["responses"]
 
 [lints]
 clippy.all = { level = "deny", priority = -1 }
