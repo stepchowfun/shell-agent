@@ -1,0 +1,33 @@
+.TH SHELL-AGENT 1 "2026-12-21" "Shell Agent"
+.SH NAME
+shell-agent \- interact with an AI assistant that runs shell commands
+.SH SYNOPSIS
+.B shell-agent
+.RI [ options ]
+.SH DESCRIPTION
+.B shell-agent
+starts an interactive session with an OpenAI model that can run shell commands
+in the current working directory.
+Enter a request at the prompt and press Control-D to quit.
+.SH OPTIONS
+.TP
+.BI "\-c, \-\-compaction\-threshold " TOKENS
+Compact the conversation when its context exceeds this number of tokens.
+The default is 200000.
+.TP
+.BI "\-m, \-\-model " MODEL
+Choose the OpenAI model used for the session.
+.TP
+.BR \-h ", " \-\-help
+Print help and exit.
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.SH ENVIRONMENT
+.TP
+.B OPENAI_API_KEY
+The API key required to start a session.
+.SH SEE ALSO
+.UR https://github.com/stepchowfun/shell-agent
+Shell Agent documentation
+.UE
